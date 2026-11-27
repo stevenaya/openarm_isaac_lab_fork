@@ -3,12 +3,12 @@
 import torch
 from isaaclab.managers import EventTermCfg, SceneEntityCfg
 from isaaclab.utils import configclass
-from isaaclab.visualizers import VisualizerCfg
 from .v2_joint_pos_env_cfg import OpenArmV2ReachEnvCfg, tcp_sensor_cfg
 from openarm.tasks.manager_based.openarm_manipulation.assets.openarm_v2_cell import (
     OPEN_ARM_V2_CELL_CFG,
     LIFTER_BODY_NAME,
     LIFTER_JOINT_NAME,
+    cell_view_cfg,
 )
 
 
@@ -38,7 +38,7 @@ class OpenArmV2CellReachEnvCfg(OpenArmV2ReachEnvCfg):
         self.scene.robot.spawn.workstation_collisions = True
         self.scene.env_spacing = 3.0
         self.scene.ee_frame = tcp_sensor_cfg("openarm_cell_base_link")
-        self.sim.default_visualizer_cfg = VisualizerCfg(eye=(2.3, -2.3, 2.0), lookat=(0.45, 0.0, 1.3))
+        self.sim.default_visualizer_cfg = cell_view_cfg()
         for side in ["left", "right"]:
             command = getattr(self.commands, side + "_ee_pose")
             command.origin_body_name = LIFTER_BODY_NAME

@@ -152,7 +152,7 @@ def spawn_usd_at_articulation_root(prim_path, cfg, translation=None, orientation
     These frames differ when the Cell entry is normalized for publication.
     Resolve the internal base transform so both old and normalized USDs work.
     """
-    from pxr import Gf, Usd, UsdGeom, UsdPhysics
+    from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
 
     stage = Usd.Stage.Open(cfg.usd_path)
     base = stage.GetPrimAtPath(cell_structure(cfg.usd_path)["base_path"])
@@ -183,6 +183,10 @@ def spawn_usd_at_articulation_root(prim_path, cfg, translation=None, orientation
                 UsdPhysics.Joint(joint).GetLocalPos0Attr().Set(Gf.Vec3f(0.0))
                 UsdPhysics.Joint(joint).GetLocalRot0Attr().Set(Gf.Quatf(1.0))
         apply_mujoco_gripper_settings(prim)
+    if cfg.hide_walls_from_camera:
+        for wall in Usd.PrimRange(prim.GetChild("Environment")):
+            if wall.GetName() in ("front_wall", "left_wall", "right_wall"):
+                UsdGeom.PrimvarsAPI(wall).CreatePrimvar("hideForCamera", Sdf.ValueTypeNames.Bool).Set(True)
     if cfg.workstation_collisions is not None:
         for shape in Usd.PrimRange(prim.GetChild("Environment")):
             if shape.HasAPI(UsdPhysics.CollisionAPI):
