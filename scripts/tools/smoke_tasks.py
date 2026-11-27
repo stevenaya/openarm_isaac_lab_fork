@@ -160,6 +160,12 @@ try:
         finite(reward)
         finite(robot.data.joint_pos.torch)
         finite(robot.data.joint_vel.torch)
+    if robot.is_fixed_base:
+        # The simulated base must stay at its configured place inside each environment.
+        base = robot.data.body_pos_w.torch[:, 0] - env.unwrapped.scene.env_origins
+        expected = torch.tensor(cfg.scene.robot.init_state.pos, device=base.device).expand_as(base)
+        result["base_position_error_m"] = (base - expected).abs().max().item()
+        assert result["base_position_error_m"] < 1e-4, (robot.body_names[0], base.tolist())
     if "openarm_cell_lifter_joint" in robot.joint_names:
         lift = robot.joint_names.index("openarm_cell_lifter_joint")
         result["lifter_positions_m"] = robot.data.joint_pos.torch[:, lift].tolist()
