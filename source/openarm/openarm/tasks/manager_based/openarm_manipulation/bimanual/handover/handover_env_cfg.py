@@ -1,6 +1,7 @@
 """Hand a cube from the left V2 arm to the right one and lift it to a goal on the right.
 
 The cube starts out of reach of the right arm and the goal is out of reach of the left arm.
+The task runs on the pedestal robot and in the Cell.
 """
 
 from isaaclab.assets import RigidObjectCfg
@@ -16,7 +17,15 @@ from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
 from isaaclab.visualizers import VisualizerCfg
 from isaaclab_physx.sim.schemas import PhysxRigidBodyCfg
 
-from ..v2_tabletop import TABLE_TOP, ActionsCfg, CurriculumCfg, EventCfg, TabletopSceneCfg, configure_simulation
+from ..v2_tabletop import (
+    TABLE_TOP,
+    ActionsCfg,
+    CurriculumCfg,
+    EventCfg,
+    TabletopSceneCfg,
+    configure_simulation,
+    use_cell,
+)
 from . import mdp
 
 CUBE_HALF_SIZE = 0.024
@@ -142,4 +151,19 @@ class OpenArmV2HandoverEnvCfg_PLAY(OpenArmV2HandoverEnvCfg):
     def __post_init__(self):
         super().__post_init__()
         self.scene.num_envs = 50
+        self.observations.policy.enable_corruption = False
+
+
+@configclass
+class OpenArmV2CellHandoverEnvCfg(OpenArmV2HandoverEnvCfg):
+    def __post_init__(self):
+        super().__post_init__()
+        use_cell(self)
+
+
+@configclass
+class OpenArmV2CellHandoverEnvCfg_PLAY(OpenArmV2CellHandoverEnvCfg):
+    def __post_init__(self):
+        super().__post_init__()
+        self.scene.num_envs = 16
         self.observations.policy.enable_corruption = False

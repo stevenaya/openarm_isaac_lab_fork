@@ -12,6 +12,7 @@ from isaaclab.utils import configclass
 from isaaclab_physx.physics import PhysxCfg
 
 from ..assets.openarm_v2_bimanual import FINGER_OPEN, OPEN_ARM_V2_BIMANUAL_CFG, TCP_OFFSET, TCP_ROT
+from ..assets.openarm_v2_cell import OPEN_ARM_V2_CELL_CFG, cell_view_cfg
 from ..physics import OpenArmPhysicsCfg
 from .reach.mdp.joint_actions import GravityCompensatedJointPositionActionCfg
 
@@ -21,20 +22,23 @@ SIDES = ("left", "right")
 
 # Both hands are held in front of the chest with open grippers pointing forward and slightly down.
 # The right arm mirrors the left one, so joints 1 and 6 change sign.
+CHEST_POSE = {
+    "openarm_left_joint1": -0.44,
+    "openarm_right_joint1": 0.44,
+    "openarm_left_joint4": 1.66,
+    "openarm_right_joint4": 1.66,
+    "openarm_left_joint6": -0.6,
+    "openarm_right_joint6": 0.6,
+    "openarm_left_finger_joint.*": FINGER_OPEN["left"],
+    "openarm_right_finger_joint.*": FINGER_OPEN["right"],
+}
 ROBOT_CFG = OPEN_ARM_V2_BIMANUAL_CFG.copy()
 ROBOT_CFG.prim_path = "{ENV_REGEX_NS}/Robot"
-ROBOT_CFG.init_state.joint_pos.update(
-    {
-        "openarm_left_joint1": -0.44,
-        "openarm_right_joint1": 0.44,
-        "openarm_left_joint4": 1.66,
-        "openarm_right_joint4": 1.66,
-        "openarm_left_joint6": -0.6,
-        "openarm_right_joint6": 0.6,
-        "openarm_left_finger_joint.*": FINGER_OPEN["left"],
-        "openarm_right_finger_joint.*": FINGER_OPEN["right"],
-    }
-)
+ROBOT_CFG.init_state.joint_pos.update(CHEST_POSE)
+
+# In the Cell the arm bases are 0.185 m in front of the root and the tabletop is 0.0025 m above it.
+CELL_ARM_X = 0.185
+CELL_TABLE_TOP = 0.0025
 
 
 @configclass
@@ -135,3 +139,39 @@ def configure_simulation(cfg):
         friction_correlation_distance=0.00625,
     )
     cfg.sim.physics = OpenArmPhysicsCfg(isaacsim_physx=physx, default=physx)
+
+
+
+def use_cell(cfg):
+    """Move a tabletop task into the Cell.
+
+    The Cell tabletop replaces the table and the lifter stays at its initial height. The arms
+    sit at the same height above the tabletop as on the pedestal, so positions only shift.
+    """
+    robot = OPEN_ARM_V2_CELL_CFG.copy()
+    robot.prim_path = "{ENV_REGEX_NS}/Robot"
+    robot.init_state.joint_pos.update(CHEST_POSE)
+    robot.spawn.workstation_collisions = True
+    # Shift of the tabletop in the robot root frame and in the world.
+    root_z = CELL_TABLE_TOP - TABLE_TOP
+    world_z = robot.init_state.pos[2] + root_z
+
+    cfg.scene.robot = robot
+    cfg.scene.ee_frame.prim_path = "{ENV_REGEX_NS}/Robot/openarm_cell_base_link"
+    cfg.scene.table = None
+    cfg.scene.env_spacing = 3.0
+    x, y, z = cfg.scene.object.init_state.pos
+    cfg.scene.object.init_state.pos = (x + CELL_ARM_X, y, z + world_z)
+
+    ranges = cfg.commands.object_pose.ranges
+    ranges.pos_x = tuple(value + CELL_ARM_X for value in ranges.pos_x)
+    ranges.pos_z = tuple(value + root_z for value in ranges.pos_z)
+    for term in vars(cfg.rewards).values():
+        if "minimal_height" in term.params:
+            term.params = {**term.params, "minimal_height": term.params["minimal_height"] + world_z}
+    dropping = cfg.terminations.object_dropping
+    dropping.params = {**dropping.params, "minimum_height": dropping.params["minimum_height"] + world_z}
+
+    # No action drives the lifter, so reset also restores its position target.
+    cfg.events.reset_all.params = {"reset_joint_targets": True}
+    cfg.sim.default_visualizer_cfg = cell_view_cfg()

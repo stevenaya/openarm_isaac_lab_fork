@@ -16,13 +16,16 @@ import gymnasium as gym
 
 from . import agents
 
-for suffix, config_suffix in [("", ""), ("-Play", "_PLAY")]:
-    gym.register(
-        id=f"Isaac-Lift-Tray-OpenArm-V2-Bi{suffix}-v0",
-        entry_point="isaaclab.envs:ManagerBasedRLEnv",
-        disable_env_checker=True,
-        kwargs={
-            "env_cfg_entry_point": f"{__name__.rsplit('.', 1)[0]}.tray_lift_env_cfg:OpenArmV2TrayLiftEnvCfg{config_suffix}",
-            "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:OpenArmV2TrayLiftPPORunnerCfg",
-        },
-    )
+for robot, config_robot in [("Bi", ""), ("Cell", "Cell")]:
+    for suffix, config_suffix in [("", ""), ("-Play", "_PLAY")]:
+        gym.register(
+            id=f"Isaac-Lift-Tray-OpenArm-V2-{robot}{suffix}-v0",
+            entry_point="isaaclab.envs:ManagerBasedRLEnv",
+            disable_env_checker=True,
+            kwargs={
+                "env_cfg_entry_point": (
+                    f"{__name__.rsplit('.', 1)[0]}.tray_lift_env_cfg:OpenArmV2{config_robot}TrayLiftEnvCfg{config_suffix}"
+                ),
+                "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:OpenArmV2{config_robot}TrayLiftPPORunnerCfg",
+            },
+        )

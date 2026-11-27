@@ -1,4 +1,4 @@
-"""Lift a tray by its two handles with both V2 arms and keep it level."""
+"""Lift a tray by its two handles with both V2 arms and keep it level, on the pedestal robot and in the Cell."""
 
 import isaaclab.sim as sim_utils
 from isaaclab.assets import RigidObjectCfg
@@ -11,7 +11,15 @@ from isaaclab.managers import TerminationTermCfg as DoneTerm
 from isaaclab.utils import configclass
 from isaaclab.visualizers import VisualizerCfg
 
-from ..v2_tabletop import TABLE_TOP, ActionsCfg, CurriculumCfg, EventCfg, TabletopSceneCfg, configure_simulation
+from ..v2_tabletop import (
+    TABLE_TOP,
+    ActionsCfg,
+    CurriculumCfg,
+    EventCfg,
+    TabletopSceneCfg,
+    configure_simulation,
+    use_cell,
+)
 from . import mdp
 from .mdp.tray import TrayCfg
 
@@ -137,4 +145,19 @@ class OpenArmV2TrayLiftEnvCfg_PLAY(OpenArmV2TrayLiftEnvCfg):
     def __post_init__(self):
         super().__post_init__()
         self.scene.num_envs = 50
+        self.observations.policy.enable_corruption = False
+
+
+@configclass
+class OpenArmV2CellTrayLiftEnvCfg(OpenArmV2TrayLiftEnvCfg):
+    def __post_init__(self):
+        super().__post_init__()
+        use_cell(self)
+
+
+@configclass
+class OpenArmV2CellTrayLiftEnvCfg_PLAY(OpenArmV2CellTrayLiftEnvCfg):
+    def __post_init__(self):
+        super().__post_init__()
+        self.scene.num_envs = 16
         self.observations.policy.enable_corruption = False
