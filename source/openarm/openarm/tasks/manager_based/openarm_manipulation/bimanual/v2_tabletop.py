@@ -20,15 +20,16 @@ from .reach.mdp.joint_actions import GravityCompensatedJointPositionActionCfg
 TABLE_TOP = 0.36
 SIDES = ("left", "right")
 
-# Both hands are held in front of the chest with open grippers pointing forward and slightly down.
+# Both hands are held close to the chest and well above the table, with open grippers pointing
+# forward and nearly level. The elbows are fully bent, which leaves the space above the table free.
 # The right arm mirrors the left one, so joints 1 and 6 change sign.
 CHEST_POSE = {
-    "openarm_left_joint1": -0.44,
-    "openarm_right_joint1": 0.44,
-    "openarm_left_joint4": 1.66,
-    "openarm_right_joint4": 1.66,
-    "openarm_left_joint6": -0.6,
-    "openarm_right_joint6": 0.6,
+    "openarm_left_joint1": 0.15,
+    "openarm_right_joint1": -0.15,
+    "openarm_left_joint4": 2.30,
+    "openarm_right_joint4": 2.30,
+    "openarm_left_joint6": -0.65,
+    "openarm_right_joint6": 0.65,
     "openarm_left_finger_joint.*": FINGER_OPEN["left"],
     "openarm_right_finger_joint.*": FINGER_OPEN["right"],
 }
