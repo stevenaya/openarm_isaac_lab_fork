@@ -16,7 +16,7 @@
 from isaaclab.assets import RigidObjectCfg
 from isaaclab.sensors import FrameTransformerCfg
 from isaaclab.sensors.frame_transformer.frame_transformer_cfg import OffsetCfg
-from isaaclab.sim.schemas.schemas_cfg import RigidBodyPropertiesCfg
+from isaaclab_physx.sim.schemas import PhysxRigidBodyCfg
 from isaaclab.sim.spawners.from_files.from_files_cfg import UsdFileCfg
 from isaaclab.utils import configclass
 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
@@ -32,7 +32,7 @@ import math
 # Pre-defined configs
 ##
 from isaaclab.markers.config import FRAME_MARKER_CFG  # isort: skip
-from source.openarm.openarm.tasks.manager_based.openarm_manipulation.assets.openarm_unimanual import (
+from openarm.tasks.manager_based.openarm_manipulation.assets.openarm_unimanual import (
     OPEN_ARM_CFG,
 )
 
@@ -58,9 +58,9 @@ class OpenArmCubeLiftEnvCfg(LiftEnvCfg):
 
         self.actions.gripper_action = mdp.BinaryJointPositionActionCfg(
             asset_name="robot",
-            joint_names=["openarm_finger_joint.*"],
-            open_command_expr={"openarm_finger_joint.*": 0.044},
-            close_command_expr={"openarm_finger_joint.*": 0.0},
+            joint_names=["openarm_finger_joint1"],
+            open_command_expr={"openarm_finger_joint1": 0.044},
+            close_command_expr={"openarm_finger_joint1": 0.0},
         )
 
         # Set the body name for the end effector
@@ -71,12 +71,12 @@ class OpenArmCubeLiftEnvCfg(LiftEnvCfg):
         self.scene.object = RigidObjectCfg(
             prim_path="{ENV_REGEX_NS}/Object",
             init_state=RigidObjectCfg.InitialStateCfg(
-                pos=[0.4, 0, 0.055], rot=[1, 0, 0, 0]
+                pos=[0.4, 0, 0.055], rot=[0, 0, 0, 1]
             ),
             spawn=UsdFileCfg(
                 usd_path=f"{ISAAC_NUCLEUS_DIR}/Props/Blocks/DexCube/dex_cube_instanceable.usd",
                 scale=(0.8, 0.8, 0.8),
-                rigid_props=RigidBodyPropertiesCfg(
+                rigid_props=PhysxRigidBodyCfg(
                     solver_position_iteration_count=16,
                     solver_velocity_iteration_count=1,
                     max_angular_velocity=1000.0,
@@ -97,8 +97,9 @@ class OpenArmCubeLiftEnvCfg(LiftEnvCfg):
             visualizer_cfg=marker_cfg,
             target_frames=[
                 FrameTransformerCfg.FrameCfg(
-                    prim_path="{ENV_REGEX_NS}/Robot/openarm_ee_tcp",
+                    prim_path="{ENV_REGEX_NS}/Robot/openarm_hand",
                     name="end_effector",
+                    offset=OffsetCfg(pos=(0.0, 0.0, 0.095)),
                 ),
             ],
         )

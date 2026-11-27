@@ -39,3 +39,29 @@ gym.register(
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_ppo_cfg.yaml",
     },
 )
+
+for suffix, config_class in [("", "OpenArmV2ReachEnvCfg"), ("-Play", "OpenArmV2ReachEnvCfg_PLAY")]:
+    gym.register(
+        id=f"Isaac-Reach-OpenArm-V2-Bi{suffix}-v0",
+        entry_point="isaaclab.envs:ManagerBasedRLEnv",
+        disable_env_checker=True,
+        kwargs={
+            "env_cfg_entry_point": f"{__name__}.v2_joint_pos_env_cfg:{config_class}",
+            "rl_games_cfg_entry_point": f"{agents.__name__}:rl_games_ppo_cfg.yaml",
+            "rsl_rl_cfg_entry_point": f"{agents.__name__}.v2_rsl_rl_ppo_cfg:OpenArmV2ReachPPORunnerCfg",
+            "skrl_cfg_entry_point": f"{agents.__name__}:skrl_ppo_cfg.yaml",
+        },
+    )
+
+for suffix, config_class in [("", "OpenArmV2CellReachEnvCfg"), ("-Play", "OpenArmV2CellReachEnvCfg_PLAY")]:
+    gym.register(
+        id=f"Isaac-Reach-OpenArm-V2-Cell{suffix}-v0",
+        entry_point="isaaclab.envs:ManagerBasedRLEnv",
+        disable_env_checker=True,
+        kwargs={
+            "env_cfg_entry_point": f"{__name__}.v2_cell_joint_pos_env_cfg:{config_class}",
+            "rl_games_cfg_entry_point": f"{agents.__name__}:rl_games_ppo_cfg.yaml",
+            "rsl_rl_cfg_entry_point": f"{agents.__name__}.v2_cell_rsl_rl_ppo_cfg:OpenArmV2CellReachPPORunnerCfg",
+            "skrl_cfg_entry_point": f"{agents.__name__}:skrl_ppo_cfg.yaml",
+        },
+    )

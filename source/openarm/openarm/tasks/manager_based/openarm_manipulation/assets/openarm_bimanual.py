@@ -12,26 +12,19 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from isaaclab_physx.sim.schemas import PhysxRigidBodyCfg
+
 import isaaclab.sim as sim_utils
 from isaaclab.actuators import ImplicitActuatorCfg
 from isaaclab.assets.articulation import ArticulationCfg
 
-from source.openarm.openarm.tasks.manager_based.openarm_manipulation import (
-    OPENARM_ROOT_DIR,
-)
+from ..asset_paths import asset_usd_path, spawn_openarm
 
 OPEN_ARM_CFG = ArticulationCfg(
     spawn=sim_utils.UsdFileCfg(
-        usd_path=f"{OPENARM_ROOT_DIR}/usds/openarm_bimanual/openarm_bimanual.usd",
-        rigid_props=sim_utils.RigidBodyPropertiesCfg(
-            disable_gravity=False,
-            max_depenetration_velocity=5.0,
-        ),
-        articulation_props=sim_utils.ArticulationRootPropertiesCfg(
-            enabled_self_collisions=False,
-            solver_position_iteration_count=8,
-            solver_velocity_iteration_count=0,
-        ),
+        usd_path=asset_usd_path("v1_bimanual"),
+        func=spawn_openarm,
+        rigid_props=PhysxRigidBodyCfg(),
     ),
     init_state=ArticulationCfg.InitialStateCfg(
         joint_pos={
@@ -55,38 +48,10 @@ OPEN_ARM_CFG = ArticulationCfg(
     ),
     actuators={
         "openarm_arm": ImplicitActuatorCfg(
-            joint_names_expr=[
-                "openarm_left_joint[1-7]",
-                "openarm_right_joint[1-7]",
-            ],
-            velocity_limit_sim={
-                "openarm_left_joint[1-2]": 2.175,
-                "openarm_right_joint[1-2]": 2.175,
-                "openarm_left_joint[3-4]": 2.175,
-                "openarm_right_joint[3-4]": 2.175,
-                "openarm_left_joint[5-7]": 2.61,
-                "openarm_right_joint[5-7]": 2.61,
-            },
-            effort_limit_sim={
-                "openarm_left_joint[1-2]": 40.0,
-                "openarm_right_joint[1-2]": 40.0,
-                "openarm_left_joint[3-4]": 27.0,
-                "openarm_right_joint[3-4]": 27.0,
-                "openarm_left_joint[5-7]": 7.0,
-                "openarm_right_joint[5-7]": 7.0,
-            },
-            stiffness=80.0,
-            damping=4.0,
+            joint_names_expr=["openarm_(left|right)_joint[1-7]"], stiffness=None, damping=None,
         ),
         "openarm_gripper": ImplicitActuatorCfg(
-            joint_names_expr=[
-                "openarm_left_finger_joint.*",
-                "openarm_right_finger_joint.*",
-            ],
-            velocity_limit_sim=0.2,
-            effort_limit_sim=333.33,
-            stiffness=2e3,
-            damping=1e2,
+            joint_names_expr=["openarm_.*_finger_joint1"], stiffness=None, damping=None,
         ),
     },
     soft_joint_pos_limit_factor=1.0,
@@ -96,11 +61,4 @@ OPEN_ARM_CFG = ArticulationCfg(
 
 OPEN_ARM_HIGH_PD_CFG = OPEN_ARM_CFG.copy()
 OPEN_ARM_HIGH_PD_CFG.spawn.rigid_props.disable_gravity = True
-OPEN_ARM_HIGH_PD_CFG.actuators["openarm_arm"].stiffness = 400.0
-OPEN_ARM_HIGH_PD_CFG.actuators["openarm_arm"].damping = 80.0
-OPEN_ARM_HIGH_PD_CFG.actuators["openarm_gripper"].stiffness = 2e3
-OPEN_ARM_HIGH_PD_CFG.actuators["openarm_gripper"].damping = 1e2
-"""Configuration of OpenArm robot with stiffer PD control.
-
-This configuration is useful for task-space control using differential IK.
-"""
+"""Reach-task configuration using the released drives with link gravity disabled."""

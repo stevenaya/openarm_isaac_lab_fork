@@ -28,7 +28,7 @@ import math
 ##
 # Pre-defined configs
 ##
-from source.openarm.openarm.tasks.manager_based.openarm_manipulation.assets.openarm_unimanual import OPEN_ARM_CFG
+from openarm.tasks.manager_based.openarm_manipulation.assets.openarm_unimanual import OPEN_ARM_CFG
 
 
 @configclass
@@ -49,9 +49,9 @@ class OpenArmCabinetEnvCfg(CabinetEnvCfg):
         )
         self.actions.gripper_action = mdp.BinaryJointPositionActionCfg(
             asset_name="robot",
-            joint_names=["openarm_finger_joint.*"],
-            open_command_expr={"openarm_finger_joint.*": 0.044},
-            close_command_expr={"openarm_finger_joint.*": 0.0},
+            joint_names=["openarm_finger_joint1"],
+            open_command_expr={"openarm_finger_joint1": 0.044},
+            close_command_expr={"openarm_finger_joint1": 0.0},
         )
 
         # Listens to the required transforms
@@ -63,10 +63,10 @@ class OpenArmCabinetEnvCfg(CabinetEnvCfg):
             debug_vis=False,
             target_frames=[
                 FrameTransformerCfg.FrameCfg(
-                    prim_path="{ENV_REGEX_NS}/Robot/openarm_ee_tcp",
+                    prim_path="{ENV_REGEX_NS}/Robot/openarm_hand",
                     name="ee_tcp",
-                     offset=OffsetCfg(
-                        pos=(0.0, 0.0, -0.003),
+                    offset=OffsetCfg(
+                        pos=(0.0, 0.0, 0.095),
                     ),
                 ),
                 FrameTransformerCfg.FrameCfg(

@@ -1,148 +1,64 @@
 # OpenArm Isaac Lab
 
-[![IsaacSim](https://img.shields.io/badge/IsaacSim-5.1.0-silver.svg)](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/index.html)
-[![Isaac Lab](https://img.shields.io/badge/IsaacLab-2.3.0-silver)](https://isaac-sim.github.io/IsaacLab)
-[![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://docs.python.org/3/whatsnew/3.11.html)
+[![IsaacSim](https://img.shields.io/badge/IsaacSim-6.2.0-silver.svg)](https://docs.isaacsim.omniverse.nvidia.com/6.2.0/index.html)
+[![Isaac Lab](https://img.shields.io/badge/IsaacLab-3.0.0-silver)](https://isaac-sim.github.io/IsaacLab)
+[![Python](https://img.shields.io/badge/python-3.12-blue.svg)](https://docs.python.org/3/whatsnew/3.12.html)
 [![Linux platform](https://img.shields.io/badge/platform-linux--64-orange.svg)](https://releases.ubuntu.com/22.04/)
 [![License](https://img.shields.io/badge/license-Apache2.0-yellow.svg)](https://opensource.org/license/apache-2-0)
 
-## Overview
+## Tasks
 
-This repository provides simulation and learning environments for the **OpenArm robotic platform**, built on **NVIDIA Isaac Sim** and **Isaac Lab**.
-It enables research and development in **reinforcement learning (RL)**, **imitation learning (IL)**, **teleoperation**, and **sim-to-real transfer** for both **unimanual (single-arm)** and **bimanual (dual-arm)** robotic systems.
+This package provides OpenArm manipulation environments for Isaac Lab 3.0.0, Isaac Sim 6.2.0 and Python 3.12. The tasks use the OpenArm 2026.11.26 USD library. Select `isaacsim_physx` or `newton_mjwarp` with Isaac Lab’s `physics=` preset. Cell Reach enables contact with its tabletop and enclosure on both backends. Set `env.scene.robot.spawn.workstation_collisions=false` to turn that contact off for an experiment. Each robot instance enables the corresponding USD variant.
 
-### What this repo offers
-- **Isaac Sim models** for OpenArm robots.
-- **Isaac Lab training environments** for RL tasks (reach, lift a cube, open a drawer).
-- **Imitation learning**, **teleoperation interfaces**, and **sim-to-sim / sim-to-real transfer pipelines** are currently under development and will be available soon.
+| Task ID | Robot and objective |
+| --- | --- |
+| `Isaac-Reach-OpenArm-v0` | V1 single-arm reaching |
+| `Isaac-Reach-OpenArm-Bi-v0` | V1 bimanual reaching |
+| `Isaac-Reach-OpenArm-V2-Bi-v0` | V2 pedestal, two TCP targets |
+| `Isaac-Reach-OpenArm-V2-Cell-v0` | V2 workstation, two TCP targets and a held lift |
+| `Isaac-Lift-Cube-OpenArm-v0` | V1 single-arm cube lifting |
+| `Isaac-Open-Drawer-OpenArm-v0` | V1 single-arm drawer opening |
 
-This repository has been tested with:
-- **Ubuntu 22.04**
-- **Isaac Sim v5.1.0**
-- **Isaac Lab v2.3.0**
-- **Python 3.11**
+Each task also provides a `-Play-v0` configuration. [Single-arm reach](video/openarm-reach-demo.gif) · [Bimanual reach](video/openarm-bi-reach-demo.gif) · [Cube lift](video/openarm-lift-demo.gif) · [Drawer opening](video/openarm-drawer-demo.gif)
 
----
+## Installation
 
-## Index
-- [OpenArm Isaac Lab](#openarm-isaac-lab)
-  - [Overview](#overview)
-    - [What this repo offers](#what-this-repo-offers)
-  - [Index](#index)
-  - [Installation Guide](#installation-guide)
-    - [(Option 1) Docker installation (linux only)](#option-1-docker-installation-linux-only)
-    - [(Option 2) Local installation](#option-2-local-installation)
-  - [Reinforcement Learning (RL)](#reinforcement-learning-rl)
-    - [Training Model](#training-model)
-    - [Replay Trained Model](#replay-trained-model)
-    - [Analyze logs](#analyze-logs)
-  - [Sim2sim](#sim2sim)
-  - [Sim2Real Deployment using OpenArm](#sim2real-deployment-using-openarm)
-  - [Related links](#related-links)
-  - [License](#license)
-  - [Code of Conduct](#code-of-conduct)
+Install [Isaac Lab v3.0.0](https://github.com/isaac-sim/IsaacLab/releases/tag/v3.0.0) with the Isaac Sim extra. For a source installation on Linux:
 
-## Installation Guide
-
-### (Option 1) Docker installation (linux only)
-
-1. Pull the minimal Isaac Lab container
 ```bash
-docker pull nvcr.io/nvidia/isaac-lab:2.3.0
-```
-
-2. Create container
-```bash
-xhost +
-docker run --name isaac-lab --entrypoint bash -it --gpus all --rm -e "ACCEPT_EULA=Y" --network=host \
-   -e "PRIVACY_CONSENT=Y" \
-   -e DISPLAY \
-   -v $HOME/.Xauthority:/root/.Xauthority \
-   -v ~/docker/isaac-sim/cache/kit:/isaac-sim/kit/cache:rw \
-   -v ~/docker/isaac-sim/cache/ov:/root/.cache/ov:rw \
-   -v ~/docker/isaac-sim/cache/pip:/root/.cache/pip:rw \
-   -v ~/docker/isaac-sim/cache/glcache:/root/.cache/nvidia/GLCache:rw \
-   -v ~/docker/isaac-sim/cache/computecache:/root/.nv/ComputeCache:rw \
-   -v ~/docker/isaac-sim/logs:/root/.nvidia-omniverse/logs:rw \
-   -v ~/docker/isaac-sim/data:/root/.local/share/ov/data:rw \
-   -v ~/docker/isaac-sim/documents:/root/Documents:rw \
-   nvcr.io/nvidia/isaac-lab:2.3.0
-```
-
-3. Clone git at your HOME directory
-```bash
-cd /workspace
-git clone git@github.com:enactic/openarm_isaac_lab.git
-```
-
-4. Install python package with
-```bash
+git clone --depth 1 --branch v3.0.0 https://github.com/isaac-sim/IsaacLab.git
+cd IsaacLab
+uv sync --frozen --python 3.12 --extra isaacsim
+source .venv/bin/activate
+cd ..
+git clone --branch isaaclab-3.0-sim-6.2 https://github.com/enactic/openarm_isaac_lab.git
 cd openarm_isaac_lab
-python -m pip install -e source/openarm
+uv pip install -e source/openarm
+isaaclab list_envs --keyword OpenArm
 ```
 
-5. With this command, you can verify that OpenArm package has been properly installed and check all the environments where it can be executed.
-```bash
-python ./scripts/tools/list_envs.py
-```
+The default installation includes RSL-RL. To use the supplied RL-Games or skrl configurations, include `--extra rl-games` or `--extra skrl` in the Isaac Lab sync command before installing OpenArm.
 
-### (Option 2) Local installation
+The first run downloads the fixed OpenArm asset revision from Hugging Face. A private dataset requires a Hugging Face login with read access. The same revision supports anonymous downloads once public. For offline use or a local USD mirror, see [asset setup](docs/external_usd_assets.md).
 
-It is assumed that you have created a virtual environment named env_isaaclab using miniconda or anaconda and will be working within that environment.
-
-1. Clone git at your HOME directory
-```bash
-cd ~
-git clone git@github.com:enactic/openarm_isaac_lab.git
-```
-
-2. Activate your virtual env which contains Isaac Lab package
-```bash
-conda activate env_isaaclab
-```
-
-3. Install python package with
-```bash
-cd openarm_isaac_lab
-python -m pip install -e source/openarm
-```
-
-4. With this command, you can verify that OpenArm package has been properly installed and check all the environments where it can be executed.
-```bash
-python ./scripts/tools/list_envs.py
-```
-
-## Reinforcement Learning (RL)
-You can run different tasks and policies.
-
-Replace `<TASK_NAME>` and `<POLICY_NAME>` with one of the following available tasks:
-
-| Task Description        | Task Name                      | Policy Name                         | Demo                                |
-| ----------------------- | ------------------------------ | ----------------------------------- | ------------------------------------ |
-| Reach target position   | `Isaac-Reach-OpenArm-v0`       | `rsl_rl`, `rl_games`, `skrl`        | <img src="video/openarm-reach-demo.gif" width="400"/>          |
-| Lift a cube             | `Isaac-Lift-Cube-OpenArm-v0`   | `rsl_rl`, `rl_games`, `skrl` | <img src="video/openarm-lift-demo.gif" width="400"/>           |
-| Open a cabinet's drawer | `Isaac-Open-Drawer-OpenArm-v0` | `rsl_rl`, `rl_games`, `skrl`        | <img src="video/openarm-drawer-demo.gif" width="400"/>         |
-| Reach target position (Bimanual)  | `Isaac-Reach-OpenArm-Bi-v0`    | `rsl_rl`, `rl_games`, `skrl`        | <img src="video/openarm-bi-reach-demo.gif" width="400"/>          |
-
-### Training Model
+## Train and play
 
 ```bash
-python ./scripts/reinforcement_learning/<POLICY_NAME>/train.py --task <TASK_NAME> --headless
+isaaclab train --rl_library rsl_rl --task Isaac-Reach-OpenArm-V2-Bi-v0 --num_envs 64 physics=isaacsim_physx
+isaaclab play --rl_library rsl_rl --task Isaac-Reach-OpenArm-V2-Bi-Play-v0 --num_envs 4 --checkpoint /path/to/model.pt --viz kit physics=isaacsim_physx
 ```
 
-### Replay Trained Model
+For Newton, use the same task ID and change the backend:
 
 ```bash
-python ./scripts/reinforcement_learning/<POLICY_NAME>/play.py --task <TASK_NAME> --num_envs 64
+isaaclab train --rl_library rsl_rl --task Isaac-Reach-OpenArm-V2-Bi-v0 --num_envs 64 physics=newton_mjwarp
 ```
 
-### Analyze logs
+To exercise reset, observations, actions and rewards without training:
 
 ```bash
-python -m tensorboard.main --logdir=logs
+python scripts/tools/smoke_tasks.py --task Isaac-Reach-OpenArm-V2-Cell-v0 --num-envs 2 --steps 120 --vary-actions --report /tmp/openarm-cell.json
 ```
-
-And open the google and go to `http://localhost:6006/`
 
 ## Related links
 

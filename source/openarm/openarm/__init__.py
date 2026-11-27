@@ -12,8 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Register Gym environments.
-from .tasks import *
+"""OpenArm robot learning environments."""
 
-# Register UI extensions.
-from .ui_extension_example import *
+from . import tasks as tasks
