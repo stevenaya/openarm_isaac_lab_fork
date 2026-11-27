@@ -81,6 +81,29 @@ def align_ee_handle(env: ManagerBasedRLEnv) -> torch.Tensor:
     return 0.5 * (torch.sign(align_z) * align_z**2 + torch.sign(align_x) * align_x**2)
 
 
+def align_grasp_frame_handle(env: ManagerBasedRLEnv) -> torch.Tensor:
+    """Reward for facing the drawer with the first fingertip above the handle and the second below.
+
+    This is for a TCP frame that follows the grasp frame of the V2 assets: x points out of the
+    gripper and y from the first fingertip to the second. The z direction of the handle frame
+    points into the drawer and its y direction up. The reward is computed as follows:
+
+    .. math::
+
+        reward = 0.5 * (align_x^2 + align_y^2)
+
+    where :math:`align_x` is the dot product of the x direction of the gripper and the z direction of the handle
+    and :math:`align_y` is the dot product of the y direction of the gripper and the -y direction of the handle.
+    Each square keeps the sign of its dot product.
+    """
+    ee_tcp_rot_mat = matrix_from_quat(env.scene["ee_frame"].data.target_quat_w.torch[..., 0, :])
+    handle_mat = matrix_from_quat(env.scene["cabinet_frame"].data.target_quat_w.torch[..., 0, :])
+
+    align_x = torch.sum(ee_tcp_rot_mat[..., 0] * handle_mat[..., 2], dim=-1)
+    align_y = torch.sum(ee_tcp_rot_mat[..., 1] * -handle_mat[..., 1], dim=-1)
+    return 0.5 * (torch.sign(align_x) * align_x**2 + torch.sign(align_y) * align_y**2)
+
+
 def align_grasp_around_handle(env: ManagerBasedRLEnv) -> torch.Tensor:
     """Bonus for correct hand orientation around the handle.
 

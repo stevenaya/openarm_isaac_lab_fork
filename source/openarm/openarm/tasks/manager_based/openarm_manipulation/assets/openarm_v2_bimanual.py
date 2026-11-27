@@ -25,8 +25,10 @@ from ..asset_paths import asset_usd_path, spawn_openarm
 # finger_joint1 is driven and finger_joint2 follows it. Zero is closed; the left
 # fingers open towards +45 degrees and the right fingers towards -45 degrees.
 FINGER_OPEN = {"left": math.pi / 4, "right": -math.pi / 4}
-# Grasp frame of the gripper in ee_base_link.
+# Grasp frame of the gripper in ee_base_link, as defined in the assets. Its x axis points out of
+# the gripper, its y axis from the first fingertip to the second, and z is normal to the finger plane.
 TCP_OFFSET = (-0.00143, 0.0, -0.138)
+TCP_ROT = (0.0, math.sqrt(0.5), 0.0, math.sqrt(0.5))
 
 OPEN_ARM_V2_BIMANUAL_CFG = ArticulationCfg(
     spawn=sim_utils.UsdFileCfg(

@@ -13,6 +13,7 @@ from openarm.tasks.manager_based.openarm_manipulation.assets.openarm_v2_bimanual
     FINGER_OPEN,
     OPEN_ARM_V2_BIMANUAL_CFG,
     TCP_OFFSET,
+    TCP_ROT,
 )
 from openarm.tasks.manager_based.openarm_manipulation.assets.openarm_v2_cell import (
     OPEN_ARM_V2_CELL_CFG,
@@ -51,7 +52,7 @@ def use_v2_left_arm(cfg, robot_cfg, root_body, arm_x, table_top):
             FrameTransformerCfg.FrameCfg(
                 prim_path="{ENV_REGEX_NS}/Robot/" + EE_BODY,
                 name="end_effector",
-                offset=OffsetCfg(pos=TCP_OFFSET),
+                offset=OffsetCfg(pos=TCP_OFFSET, rot=TCP_ROT),
             ),
         ],
     )

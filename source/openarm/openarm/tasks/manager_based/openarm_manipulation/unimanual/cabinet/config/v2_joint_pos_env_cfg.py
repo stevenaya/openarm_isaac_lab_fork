@@ -13,6 +13,7 @@ from openarm.tasks.manager_based.openarm_manipulation.assets.openarm_v2_bimanual
     FINGER_OPEN,
     OPEN_ARM_V2_BIMANUAL_CFG,
     TCP_OFFSET,
+    TCP_ROT,
 )
 from openarm.tasks.manager_based.openarm_manipulation.bimanual.reach.mdp.joint_actions import (
     GravityCompensatedJointPositionActionCfg,
@@ -70,8 +71,7 @@ class OpenArmV2CabinetEnvCfg(OpenArmCabinetEnvCfg):
         self.events.reset_all.params = {"reset_joint_targets": True}
 
         # FrameTransformer lists targets in body order, so the upper finger of the start pose has
-        # to be ee_link1 for the rewards that read it as the first fingertip. The TCP axes are chosen
-        # so that align_ee_handle peaks when the gripper faces the drawer in that pose.
+        # to be ee_link1 for the rewards that read it as the first fingertip.
         self.scene.ee_frame = FrameTransformerCfg(
             prim_path="{ENV_REGEX_NS}/Robot/openarm_body_link0",
             visualizer_cfg=FRAME_MARKER_SMALL_CFG.replace(prim_path="/Visuals/EndEffectorFrameTransformer"),
@@ -80,7 +80,7 @@ class OpenArmV2CabinetEnvCfg(OpenArmCabinetEnvCfg):
                 FrameTransformerCfg.FrameCfg(
                     prim_path="{ENV_REGEX_NS}/Robot/" + EE_BODY,
                     name="ee_tcp",
-                    offset=OffsetCfg(pos=TCP_OFFSET, rot=(0.5, -0.5, -0.5, 0.5)),
+                    offset=OffsetCfg(pos=TCP_OFFSET, rot=TCP_ROT),
                 ),
                 FrameTransformerCfg.FrameCfg(
                     prim_path="{ENV_REGEX_NS}/Robot/openarm_left_ee_link1",
@@ -95,6 +95,8 @@ class OpenArmV2CabinetEnvCfg(OpenArmCabinetEnvCfg):
             ],
         )
 
+        # The V1 alignment term expects the axes of the V1 hand frame.
+        self.rewards.align_ee_handle.func = mdp.align_grasp_frame_handle
         self.rewards.approach_gripper_handle.params["offset"] = OPEN_FINGERTIP_OFFSET
         self.rewards.grasp_handle.params["open_joint_pos"] = FINGER_OPEN["left"]
         self.rewards.grasp_handle.params["asset_cfg"].joint_names = [FINGER_JOINTS]

@@ -11,7 +11,7 @@ from isaaclab.sensors import FrameTransformerCfg, OffsetCfg
 from isaaclab.utils import configclass
 from isaaclab_physx.physics import PhysxCfg
 
-from ..assets.openarm_v2_bimanual import FINGER_OPEN, OPEN_ARM_V2_BIMANUAL_CFG, TCP_OFFSET
+from ..assets.openarm_v2_bimanual import FINGER_OPEN, OPEN_ARM_V2_BIMANUAL_CFG, TCP_OFFSET, TCP_ROT
 from ..physics import OpenArmPhysicsCfg
 from .reach.mdp.joint_actions import GravityCompensatedJointPositionActionCfg
 
@@ -49,7 +49,7 @@ class TabletopSceneCfg(InteractiveSceneCfg):
             FrameTransformerCfg.FrameCfg(
                 prim_path=f"{{ENV_REGEX_NS}}/Robot/openarm_{side}_ee_base_link",
                 name=f"{side}_tcp",
-                offset=OffsetCfg(pos=TCP_OFFSET),
+                offset=OffsetCfg(pos=TCP_OFFSET, rot=TCP_ROT),
             )
             for side in SIDES
         ],
